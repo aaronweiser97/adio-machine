@@ -1,0 +1,1 @@
+Optional: Righteous-Regular.ttf hier ablegen (Google Fonts, Lizenz OFL), dann nutzt das Logo diese Schrift.
