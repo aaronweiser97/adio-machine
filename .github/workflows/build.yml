@@ -1,0 +1,34 @@
+name: Build macOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Konfigurieren
+        run: cmake -B build -G Xcode
+
+      - name: Bauen
+        run: cmake --build build --config Release
+
+      - name: Signieren und packen
+        run: |
+          set -e
+          OUT=build/ADIOMachine_artefacts/Release
+          for f in "$OUT/VST3/ADIO Machine.vst3" "$OUT/AU/ADIO Machine.component" "$OUT/Standalone/ADIO Machine.app"; do
+            codesign --force --deep -s - "$f" || true
+          done
+          mkdir -p dist
+          ditto -c -k --keepParent "$OUT/VST3/ADIO Machine.vst3" "dist/ADIO-Machine-VST3.zip"
+          ditto -c -k --keepParent "$OUT/AU/ADIO Machine.component" "dist/ADIO-Machine-AU.zip"
+          ditto -c -k --keepParent "$OUT/Standalone/ADIO Machine.app" "dist/ADIO-Machine-Standalone.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ADIO-Machine-Beta
+          path: dist/*.zip
